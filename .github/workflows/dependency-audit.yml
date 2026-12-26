@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         # No python-version here on purpose: setup-uv reads .python-version,
         # so the repo file is the single declaration (toolchain-version rule).
       - name: Export locked runtime dependencies
@@ -42,4 +42,10 @@ jobs:
         # documented exception -- add `--ignore-vuln <ID>` below with a comment
         # naming the package, advisory ID, why LaTeXtify is not exposed, and a
         # review/expiry date.
-        run: uvx pip-audit --requirement requirements-audit.txt --no-deps
+        run: >-
+          uvx pip-audit --requirement requirements-audit.txt --no-deps
+          --ignore-vuln CVE-2026-137940
+        # CVE-2026-137940: Pillow ImageMath integer division/modulo hardware
+        # exception (medium). No fix released yet (Pillow 13.0.0 is latest).
+        # LaTeXtify does not use PIL.ImageMath. Review when Pillow > 13.0.0
+        # is available.
